@@ -1,0 +1,31 @@
+# Web Framework & ASGI Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.8.0
+httpx>=0.27.0
+python-dotenv>=1.0.0
+
+# Machine Learning, Data Processing & Explainability
+scikit-learn>=1.5.0
+xgboost>=2.1.0
+pandas>=2.2.0
+numpy>=1.26.0
+joblib>=1.4.0
+pyarrow>=17.0.0
+shap>=0.46.0
+
+# Graphical PDF Reports & Visualization
+matplotlib>=3.9.0
+pillow>=10.4.0
+reportlab>=4.2.0
+
+# Security & Authentication
+argon2-cffi>=23.1.0
+itsdangerous>=2.2.0
+
+# Database & Domain Intelligence
+pymongo>=4.8.0
+dnspython>=2.6.0
+
+# Testing
+pytest>=8.3.0
