@@ -1,4 +1,6 @@
 import { getFullAnalysis, submitFeedback } from "../scripts/api.js";
+import { applyTranslations } from "../scripts/i18n.js";
+import { getPreferences } from "../scripts/storage.js";
 import { isSupportedHttpUrl } from "../scripts/url-utils.js";
 
 const targetUrlEl = document.getElementById("targetUrl");
@@ -21,6 +23,8 @@ const SOURCE_LABELS = {
 };
 
 async function init() {
+  const prefs = await getPreferences();
+  applyTranslations(prefs.language || "en");
   targetUrlEl.textContent = targetUrl || "Blocked known-unsafe destination";
   verdictTextEl.textContent = verdict;
   sourceTextEl.textContent = SOURCE_LABELS[source] || source;

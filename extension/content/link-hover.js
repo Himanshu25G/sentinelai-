@@ -217,11 +217,16 @@
       INCONCLUSIVE: "?",
       UNAVAILABLE: "!",
     };
+    const labelMap = {
+      en: { risk: "Risk", preclick: "Pre-click check" },
+      hi: { risk: "जोखिम", preclick: "क्लिक-पूर्व जांच" },
+      hinglish: { risk: "Risk", preclick: "Click se pehle check" },
+    }[data.language || "en"] || { risk: "Risk", preclick: "Pre-click check" };
     const label = isUnavailable ? "UNAVAILABLE" : statusClass;
     const scoreText =
       !isUnavailable && data.risk_score !== null && data.risk_score !== undefined
-        ? `Risk ${data.risk_score}/100`
-        : "Pre-click check";
+        ? `${labelMap.risk} ${data.risk_score}/100`
+        : labelMap.preclick;
     const domain = data.domain || (() => {
       try {
         return new URL(url).hostname;

@@ -7,6 +7,7 @@ import { buildCacheKey, extractDomain, sanitizeUrl } from "./url-utils.js";
 
 export const DEFAULT_PREFERENCES = {
   backendUrl: "http://127.0.0.1:8001",
+  language: "en",
   automaticAnalysis: true,
   protectionPaused: false,
   warningsEnabled: true,

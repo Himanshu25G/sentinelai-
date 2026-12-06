@@ -108,10 +108,15 @@ export async function getFullAnalysis(scanId, options = {}) {
   return requestJson(`/analyze/${encodeURIComponent(scanId)}?${params.toString()}`, { method: "GET" }, 9000);
 }
 
-export async function getReportDownloadUrl(scanId) {
+export async function getReportUrl(scanId, download = false) {
   const prefs = await getPreferences();
   const baseUrl = (prefs.backendUrl || "http://127.0.0.1:8001").replace(/\/+$/, "");
-  return `${baseUrl}/api/v1/analyze/${encodeURIComponent(scanId)}/report`;
+  const suffix = download ? "?download=true" : "";
+  return `${baseUrl}/api/v1/analyze/${encodeURIComponent(scanId)}/report${suffix}`;
+}
+
+export async function getReportDownloadUrl(scanId) {
+  return getReportUrl(scanId, true);
 }
 
 export async function submitFeedback(scanId, reportedVerdict, comments = "") {

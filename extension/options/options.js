@@ -4,11 +4,12 @@ import {
   deleteRemoteHistoryItem,
   fetchRemoteHistory,
   getFullAnalysis,
-  getReportDownloadUrl,
+  getReportUrl,
   loginAccount,
   registerAccount,
   syncRemotePreferences,
 } from "../scripts/api.js";
+import { applyTranslations, getTranslations } from "../scripts/i18n.js";
 import {
   clearLocalHistory,
   clearVerdictCache,
@@ -19,6 +20,7 @@ import {
 } from "../scripts/storage.js";
 
 const fields = {
+  language: document.getElementById("languageSelectPref"),
   automaticAnalysis: document.getElementById("automaticAnalysis"),
   protectionPaused: document.getElementById("protectionPaused"),
   warningsEnabled: document.getElementById("warningsEnabled"),
@@ -32,6 +34,7 @@ const fields = {
 };
 
 const openWebDashboardBtn = document.getElementById("openWebDashboardBtn");
+const languageSelectHeader = document.getElementById("languageSelectHeader");
 const quickEnableHistoryBtn = document.getElementById("quickEnableHistoryBtn");
 const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 const clearCacheBtn = document.getElementById("clearCacheBtn");
@@ -73,6 +76,7 @@ const detailModal = document.getElementById("detailModal");
 const modalDomain = document.getElementById("modalDomain");
 const modalUrl = document.getElementById("modalUrl");
 const modalBody = document.getElementById("modalBody");
+const modalViewPdfBtn = document.getElementById("modalViewPdfBtn");
 const modalPdfBtn = document.getElementById("modalPdfBtn");
 const closeModalBtn = document.getElementById("closeModalBtn");
 
@@ -324,6 +328,10 @@ async function openSiteDetailsModal(item) {
 
 async function loadPreferencesUI() {
   const prefs = await getPreferences();
+  const lang = prefs.language || "en";
+  fields.language.value = lang;
+  languageSelectHeader.value = lang;
+  applyTranslations(lang);
   fields.automaticAnalysis.checked = Boolean(prefs.automaticAnalysis);
   fields.protectionPaused.checked = Boolean(prefs.protectionPaused);
   fields.warningsEnabled.checked = Boolean(prefs.warningsEnabled);
@@ -340,7 +348,11 @@ async function loadPreferencesUI() {
 
 async function persistPreferences() {
   const retention = Math.max(1, Math.min(365, Number(fields.retentionDays.value || 30)));
+  const lang = fields.language.value || "en";
+  languageSelectHeader.value = lang;
+  applyTranslations(lang);
   const updated = await savePreferences({
+    language: lang,
     automaticAnalysis: fields.automaticAnalysis.checked,
     protectionPaused: fields.protectionPaused.checked,
     warningsEnabled: fields.warningsEnabled.checked,
@@ -437,6 +449,7 @@ async function renderHistory() {
     const risk = item.risk_score !== null && item.risk_score !== undefined ? `${item.risk_score}/100` : "N/A";
     const visits = item.visit_count || 1;
 
+    const dict = getTranslations(prefs.language || "en");
     row.innerHTML = `
       <td>${formattedTs}</td>
       <td><strong>${item.domain || "—"}</strong></td>
@@ -445,9 +458,10 @@ async function renderHistory() {
       <td><span class="verdict-pill ${v}">${v}</span></td>
       <td>${risk}</td>
       <td>
-        <button class="btn-secondary inspect-btn" data-id="${item.scan_id}">Details</button>
-        <button class="btn-secondary pdf-btn" data-id="${item.scan_id}">PDF</button>
-        <button class="btn-danger del-btn" data-id="${item.scan_id}">Delete</button>
+        <button class="btn-secondary inspect-btn" data-id="${item.scan_id}">${dict.detailsBtn}</button>
+        <button class="btn-secondary view-pdf-btn" data-id="${item.scan_id}">${dict.viewPdf}</button>
+        <button class="btn-secondary pdf-btn" data-id="${item.scan_id}">${dict.pdfBtn}</button>
+        <button class="btn-danger del-btn" data-id="${item.scan_id}">${dict.deleteBtn}</button>
       </td>
     `;
     historyBody.appendChild(row);
@@ -460,9 +474,16 @@ async function renderHistory() {
     });
   });
 
+  historyBody.querySelectorAll(".view-pdf-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const url = await getReportUrl(btn.dataset.id, false);
+      chrome.tabs.create({ url });
+    });
+  });
+
   historyBody.querySelectorAll(".pdf-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const url = await getReportDownloadUrl(btn.dataset.id);
+      const url = await getReportUrl(btn.dataset.id, true);
       chrome.tabs.create({ url });
     });
   });
@@ -495,14 +516,28 @@ closeModalBtn.addEventListener("click", () => {
   detailModal.classList.add("hidden");
 });
 
+modalViewPdfBtn.addEventListener("click", async () => {
+  if (!modalScanId) return;
+  const url = await getReportUrl(modalScanId, false);
+  chrome.tabs.create({ url });
+});
+
 modalPdfBtn.addEventListener("click", async () => {
   if (!modalScanId) return;
-  const url = await getReportDownloadUrl(modalScanId);
+  const url = await getReportUrl(modalScanId, true);
   chrome.tabs.create({ url });
 });
 
 saveSettingsBtn.addEventListener("click", persistPreferences);
 fields.scanHistoryEnabled.addEventListener("change", persistPreferences);
+languageSelectHeader.addEventListener("change", async () => {
+  fields.language.value = languageSelectHeader.value;
+  await persistPreferences();
+});
+fields.language.addEventListener("change", async () => {
+  languageSelectHeader.value = fields.language.value;
+  await persistPreferences();
+});
 
 clearCacheBtn.addEventListener("click", async () => {
   await clearVerdictCache();

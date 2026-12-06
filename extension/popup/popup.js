@@ -1,4 +1,5 @@
-import { getFullAnalysis, getReportDownloadUrl, submitFeedback } from "../scripts/api.js";
+import { getFullAnalysis, getReportUrl, submitFeedback } from "../scripts/api.js";
+import { applyTranslations, getTranslations } from "../scripts/i18n.js";
 import { getPreferences, savePreferences } from "../scripts/storage.js";
 import { isLocalOrBackendUrl, isSupportedHttpUrl, normalizeUserInputUrl } from "../scripts/url-utils.js";
 
@@ -16,6 +17,7 @@ const confidenceVal = document.getElementById("confidenceVal");
 const domainLabel = document.getElementById("domainLabel");
 const reasonsList = document.getElementById("reasonsList");
 const fullAnalysisBtn = document.getElementById("fullAnalysisBtn");
+const viewPdfBtn = document.getElementById("viewPdfBtn");
 const pdfReportBtn = document.getElementById("pdfReportBtn");
 
 const fullAnalysisPanel = document.getElementById("fullAnalysisPanel");
@@ -29,9 +31,11 @@ const feedbackStatus = document.getElementById("feedbackStatus");
 
 let activeTabId = -1;
 let currentScan = null;
+let currentLang = "en";
 
 function renderPauseState(paused) {
-  pauseBtn.textContent = paused ? "Paused" : "Active";
+  const dict = getTranslations(currentLang);
+  pauseBtn.textContent = paused ? dict.paused : dict.active;
   pauseBtn.classList.toggle("paused", Boolean(paused));
 }
 
@@ -52,6 +56,7 @@ function renderVerdict(scan) {
     confidenceVal.textContent = "N/A";
     domainLabel.textContent = scan.domain || scan.url || "";
     fullAnalysisBtn.classList.add("hidden");
+    viewPdfBtn.classList.add("hidden");
     pdfReportBtn.classList.add("hidden");
   } else {
     const verdict = scan.verdict || "INCONCLUSIVE";
@@ -71,6 +76,7 @@ function renderVerdict(scan) {
         : "N/A";
     domainLabel.textContent = scan.sanitized_url || scan.domain || "";
     fullAnalysisBtn.classList.toggle("hidden", !scan.scan_id);
+    viewPdfBtn.classList.toggle("hidden", !scan.scan_id);
     pdfReportBtn.classList.toggle("hidden", !scan.scan_id);
   }
 
@@ -156,9 +162,10 @@ async function runManualScan() {
     statusHint.textContent = "Please enter a valid http:// or https:// website URL.";
     return;
   }
+  const dict = getTranslations(currentLang);
   urlInput.value = normalized;
   scanBtn.disabled = true;
-  scanBtn.textContent = "Scanning...";
+  scanBtn.textContent = dict.scanning;
   statusHint.textContent = "Running URL & threat assessment...";
 
   try {
@@ -179,13 +186,15 @@ async function runManualScan() {
     statusHint.textContent = `Extension error: ${err?.message || "reload extension"}`;
   } finally {
     scanBtn.disabled = false;
-    scanBtn.textContent = "Analyze";
+    scanBtn.textContent = getTranslations(currentLang).analyze;
   }
 }
 
 async function init() {
   try {
     const prefs = await getPreferences();
+    currentLang = prefs.language || "en";
+    applyTranslations(currentLang);
     renderPauseState(prefs.protectionPaused);
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -272,9 +281,15 @@ closeDetailsBtn.addEventListener("click", () => {
   fullAnalysisPanel.classList.add("hidden");
 });
 
+viewPdfBtn.addEventListener("click", async () => {
+  if (!currentScan?.scan_id) return;
+  const url = await getReportUrl(currentScan.scan_id, false);
+  chrome.tabs.create({ url });
+});
+
 pdfReportBtn.addEventListener("click", async () => {
   if (!currentScan?.scan_id) return;
-  const url = await getReportDownloadUrl(currentScan.scan_id);
+  const url = await getReportUrl(currentScan.scan_id, true);
   chrome.tabs.create({ url });
 });
 

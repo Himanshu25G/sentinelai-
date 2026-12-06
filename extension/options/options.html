@@ -12,13 +12,18 @@
       <div class="title-group">
         <img src="../assets/icons/icon48.png" alt="SentinelAI" class="logo" />
         <div>
-          <h1>SentinelAI — Activity Reports &amp; Privacy Controls</h1>
-          <p>Visual security analytics, visited websites log, graphical PDF reports, and protection settings.</p>
+          <h1 data-i18n="optionsTitle">SentinelAI — Activity Reports &amp; Privacy Controls</h1>
+          <p data-i18n="optionsSubtitle">Visual security analytics, visited websites log, graphical PDF reports, and protection settings.</p>
         </div>
       </div>
       <div class="health-box">
-        <button id="openWebDashboardBtn" class="btn-secondary">Open Web Portal</button>
-        <button id="checkHealthBtn" class="btn-secondary">Check Backend</button>
+        <select id="languageSelectHeader" aria-label="Language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="hinglish">Hinglish</option>
+        </select>
+        <button id="openWebDashboardBtn" class="btn-secondary" data-i18n="openWebPortal">Open Web Portal</button>
+        <button id="checkHealthBtn" class="btn-secondary" data-i18n="checkBackend">Check Backend</button>
         <span id="healthStatus" class="health-status">Not checked</span>
       </div>
     </header>
@@ -27,54 +32,54 @@
     <section class="panel reports-hero">
       <div class="history-header">
         <div>
-          <h2>Visited Websites &amp; Visual Security Reports</h2>
-          <p class="muted" style="margin:3px 0 0 0;">Live summary of visited HTTP/HTTPS sites when Scan History is enabled.</p>
+          <h2 data-i18n="visitedHeading">Visited Websites &amp; Visual Security Reports</h2>
+          <p class="muted" style="margin:3px 0 0 0;" data-i18n="visitedSub">Live summary of visited HTTP/HTTPS sites when Scan History is enabled.</p>
         </div>
         <div class="history-controls">
           <input type="text" id="historySearch" placeholder="Search domain or URL..." />
           <select id="historyVerdictFilter">
-            <option value="">All verdicts</option>
+            <option value="" data-i18n="allVerdicts">All verdicts</option>
             <option value="SAFE">SAFE</option>
             <option value="SUSPICIOUS">SUSPICIOUS</option>
             <option value="UNSAFE">UNSAFE</option>
             <option value="INCONCLUSIVE">INCONCLUSIVE</option>
           </select>
-          <button id="refreshHistoryBtn" class="btn-secondary">Refresh</button>
-          <button id="clearHistoryBtn" class="btn-danger">Clear All History</button>
+          <button id="refreshHistoryBtn" class="btn-secondary" data-i18n="refresh">Refresh</button>
+          <button id="clearHistoryBtn" class="btn-danger" data-i18n="clearHistory">Clear All History</button>
         </div>
       </div>
 
       <div id="historyDisabledNotice" class="optin-card">
         <div>
-          <strong>Visited Sites &amp; Reports History is currently OFF (Privacy Default)</strong>
-          <p class="muted" style="margin:4px 0 0 0;">
+          <strong data-i18n="optInTitle">Visited Sites &amp; Reports History is currently OFF (Privacy Default)</strong>
+          <p class="muted" style="margin:4px 0 0 0;" data-i18n="optInDesc">
             Enable Scan History to track visited domains, visualize risk graphs, inspect SHAP details, and export graphical PDF reports. Query strings &amp; tokens are stripped automatically.
           </p>
         </div>
-        <button id="quickEnableHistoryBtn" class="btn-primary">Enable Visited Sites &amp; Reports</button>
+        <button id="quickEnableHistoryBtn" class="btn-primary" data-i18n="enableHistoryBtn">Enable Visited Sites &amp; Reports</button>
       </div>
 
       <div id="analyticsSection" class="analytics-wrap hidden">
         <div class="kpi-grid">
-          <div class="kpi-card"><span class="kpi-label">Visited Sites</span><strong id="kpiTotal" class="kpi-val">0</strong></div>
-          <div class="kpi-card kpi-safe"><span class="kpi-label">Safe</span><strong id="kpiSafe" class="kpi-val">0</strong></div>
-          <div class="kpi-card kpi-susp"><span class="kpi-label">Suspicious</span><strong id="kpiSuspicious" class="kpi-val">0</strong></div>
-          <div class="kpi-card kpi-unsafe"><span class="kpi-label">Unsafe Blocked</span><strong id="kpiUnsafe" class="kpi-val">0</strong></div>
-          <div class="kpi-card"><span class="kpi-label">Inconclusive</span><strong id="kpiInconclusive" class="kpi-val">0</strong></div>
-          <div class="kpi-card"><span class="kpi-label">Avg Risk Score</span><strong id="kpiAvgRisk" class="kpi-val">—</strong></div>
+          <div class="kpi-card"><span class="kpi-label" data-i18n="kpiVisited">Visited Sites</span><strong id="kpiTotal" class="kpi-val">0</strong></div>
+          <div class="kpi-card kpi-safe"><span class="kpi-label" data-i18n="kpiSafe">Safe</span><strong id="kpiSafe" class="kpi-val">0</strong></div>
+          <div class="kpi-card kpi-susp"><span class="kpi-label" data-i18n="kpiSuspicious">Suspicious</span><strong id="kpiSuspicious" class="kpi-val">0</strong></div>
+          <div class="kpi-card kpi-unsafe"><span class="kpi-label" data-i18n="kpiUnsafe">Unsafe Blocked</span><strong id="kpiUnsafe" class="kpi-val">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label" data-i18n="kpiInconclusive">Inconclusive</span><strong id="kpiInconclusive" class="kpi-val">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label" data-i18n="kpiAvgRisk">Avg Risk Score</span><strong id="kpiAvgRisk" class="kpi-val">—</strong></div>
         </div>
 
         <div class="charts-grid">
           <div class="chart-box">
-            <h3>Verdict Distribution</h3>
+            <h3 data-i18n="chartDonut">Verdict Distribution</h3>
             <div id="verdictDonutChart" class="donut-container"></div>
           </div>
           <div class="chart-box">
-            <h3>Recent Visits Risk Trend (0–100)</h3>
+            <h3 data-i18n="chartTrend">Recent Visits Risk Trend (0–100)</h3>
             <div id="riskTrendChart" class="svg-chart"></div>
           </div>
           <div class="chart-box">
-            <h3>Top Visited Domains &amp; Risk</h3>
+            <h3 data-i18n="chartTopDomains">Top Visited Domains &amp; Risk</h3>
             <div id="topDomainsChart" class="bars-container"></div>
           </div>
         </div>
@@ -83,13 +88,13 @@
       <table id="historyTable" class="history-table hidden">
         <thead>
           <tr>
-            <th>Last Visited</th>
-            <th>Domain</th>
-            <th>Sanitized URL</th>
-            <th>Visits</th>
-            <th>Verdict</th>
-            <th>Risk</th>
-            <th>Actions</th>
+            <th data-i18n="colLastVisited">Last Visited</th>
+            <th data-i18n="colDomain">Domain</th>
+            <th data-i18n="colUrl">Sanitized URL</th>
+            <th data-i18n="colVisits">Visits</th>
+            <th data-i18n="colVerdict">Verdict</th>
+            <th data-i18n="colRisk">Risk</th>
+            <th data-i18n="colActions">Actions</th>
           </tr>
         </thead>
         <tbody id="historyBody"></tbody>
@@ -99,109 +104,121 @@
     <!-- Settings & Account Grid -->
     <div class="grid">
       <section class="panel">
-        <h2>Protection &amp; Analysis Preferences</h2>
+        <h2 data-i18n="prefsHeading">Protection &amp; Analysis Preferences</h2>
+
+        <div class="toggle-row" style="cursor:default;">
+          <div>
+            <strong data-i18n="languageLabel">Interface Language</strong>
+            <span data-i18n="languageHint">Choose English, Hindi, or Hinglish for extension pages.</span>
+          </div>
+          <select id="languageSelectPref">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="hinglish">Hinglish</option>
+          </select>
+        </div>
 
         <label class="toggle-row">
           <div>
-            <strong>Automatic URL Analysis</strong>
-            <span>Analyze visited HTTP/HTTPS pages automatically in the background.</span>
+            <strong data-i18n="prefAuto">Automatic URL Analysis</strong>
+            <span data-i18n="prefAutoDesc">Analyze visited HTTP/HTTPS pages automatically in the background.</span>
           </div>
           <input type="checkbox" id="automaticAnalysis" />
         </label>
 
         <label class="toggle-row">
           <div>
-            <strong>Pause Protection</strong>
-            <span>Temporarily pause automatic background scans (manual checks remain available).</span>
+            <strong data-i18n="prefPause">Pause Protection</strong>
+            <span data-i18n="prefPauseDesc">Temporarily pause automatic background scans (manual checks remain available).</span>
           </div>
           <input type="checkbox" id="protectionPaused" />
         </label>
 
         <label class="toggle-row">
           <div>
-            <strong>Real-Time Warnings</strong>
-            <span>Show indicator badges for suspicious sites.</span>
+            <strong data-i18n="prefWarn">Real-Time Warnings</strong>
+            <span data-i18n="prefWarnDesc">Show indicator badges for suspicious sites.</span>
           </div>
           <input type="checkbox" id="warningsEnabled" />
         </label>
 
         <label class="toggle-row">
           <div>
-            <strong>Link Hover Verdict Preview</strong>
-            <span>Show a pre-click risk tooltip when hovering over website links.</span>
+            <strong data-i18n="prefHover">Link Hover Verdict Preview</strong>
+            <span data-i18n="prefHoverDesc">Show a pre-click risk tooltip when hovering over website links.</span>
           </div>
           <input type="checkbox" id="linkHoverPreview" />
         </label>
 
         <label class="toggle-row">
           <div>
-            <strong>Block &amp; Redirect UNSAFE Websites (Optional)</strong>
-            <span>OFF by default (warn in badge/popup only). Turn ON to block &amp; redirect UNSAFE sites.</span>
+            <strong data-i18n="prefBlock">Block &amp; Redirect UNSAFE Websites (Optional)</strong>
+            <span data-i18n="prefBlockDesc">OFF by default (warn in badge/popup only). Turn ON to block &amp; redirect UNSAFE sites.</span>
           </div>
           <input type="checkbox" id="interstitialEnabled" />
         </label>
 
         <label class="toggle-row">
           <div>
-            <strong>On-Demand Explainable AI (SHAP)</strong>
-            <span>Load SHAP feature attributions when you inspect a site.</span>
+            <strong data-i18n="prefXai">On-Demand Explainable AI (SHAP)</strong>
+            <span data-i18n="prefXaiDesc">Load SHAP feature attributions when you inspect a site.</span>
           </div>
           <input type="checkbox" id="explainableAiOnDemand" />
         </label>
 
         <label class="toggle-row">
           <div>
-            <strong>On-Demand Domain Intelligence</strong>
-            <span>Fetch RDAP, DNS, and TLS metadata only when requested.</span>
+            <strong data-i18n="prefDom">On-Demand Domain Intelligence</strong>
+            <span data-i18n="prefDomDesc">Fetch RDAP, DNS, and TLS metadata only when requested.</span>
           </div>
           <input type="checkbox" id="domainIntelligenceOnDemand" />
         </label>
 
         <div class="field-row">
-          <label for="backendUrl"><strong>Backend API URL</strong></label>
+          <label for="backendUrl"><strong data-i18n="backendUrlLabel">Backend API URL</strong></label>
           <input type="text" id="backendUrl" placeholder="http://127.0.0.1:8001" />
         </div>
 
         <div class="btn-row">
-          <button id="saveSettingsBtn" class="btn-primary">Save Preferences</button>
-          <button id="clearCacheBtn" class="btn-secondary">Clear Local Cache</button>
+          <button id="saveSettingsBtn" class="btn-primary" data-i18n="savePrefs">Save Preferences</button>
+          <button id="clearCacheBtn" class="btn-secondary" data-i18n="clearCache">Clear Local Cache</button>
           <span id="saveMsg" class="save-msg"></span>
         </div>
       </section>
 
       <section class="panel">
-        <h2>Privacy &amp; Account Sync</h2>
-        <div class="privacy-banner">
-          Scan History is <strong>OFF by default</strong>. When enabled, URL query strings and fragments
+        <h2 data-i18n="privacyHeading">Privacy &amp; Account Sync</h2>
+        <div class="privacy-banner" data-i18n="privacyBanner">
+          Scan History is OFF by default. When enabled, URL query strings and fragments
           are stripped before storage so tokens or personal identifiers are not saved.
         </div>
 
         <label class="toggle-row">
           <div>
-            <strong>Enable Scan History</strong>
-            <span>Opt-in to record sanitized visited sites, graphs, and PDF reports.</span>
+            <strong data-i18n="prefHistory">Enable Scan History</strong>
+            <span data-i18n="prefHistoryDesc">Opt-in to record sanitized visited sites, graphs, and PDF reports.</span>
           </div>
           <input type="checkbox" id="scanHistoryEnabled" />
         </label>
 
         <div class="field-row inline">
-          <label for="retentionDays"><strong>Retention Period (days)</strong></label>
+          <label for="retentionDays"><strong data-i18n="retentionLabel">Retention Period (days)</strong></label>
           <input type="number" id="retentionDays" min="1" max="365" value="30" />
         </div>
 
         <div class="account-box">
-          <h3>Optional Backend Account Sync</h3>
+          <h3 data-i18n="accountSyncTitle">Optional Backend Account Sync</h3>
           <p id="accountState" class="muted">Not signed in (using local browser storage).</p>
           <div id="authForm" class="auth-grid">
             <input type="text" id="authName" placeholder="Name (register only)" />
             <input type="email" id="authEmail" placeholder="Email" />
             <input type="password" id="authPassword" placeholder="Password (min 8 chars)" />
             <div class="btn-row">
-              <button id="loginBtn" class="btn-secondary">Sign In</button>
-              <button id="registerBtn" class="btn-secondary">Create Account</button>
+              <button id="loginBtn" class="btn-secondary" data-i18n="signIn">Sign In</button>
+              <button id="registerBtn" class="btn-secondary" data-i18n="createAccount">Create Account</button>
             </div>
           </div>
-          <button id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
+          <button id="logoutBtn" class="btn-secondary hidden" data-i18n="signOut">Sign Out</button>
           <p id="authMsg" class="save-msg"></p>
         </div>
       </section>
@@ -217,7 +234,8 @@
           <p id="modalUrl" class="muted" style="margin:3px 0 0 0;word-break:break-all;"></p>
         </div>
         <div class="btn-row">
-          <button id="modalPdfBtn" class="btn-primary">Download Graphical PDF</button>
+          <button id="modalViewPdfBtn" class="btn-secondary" data-i18n="viewPdf">View PDF</button>
+          <button id="modalPdfBtn" class="btn-primary" data-i18n="downloadPdf">Download PDF</button>
           <button id="closeModalBtn" class="btn-secondary">Close</button>
         </div>
       </div>

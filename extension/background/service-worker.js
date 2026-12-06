@@ -380,7 +380,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         }
         const cached = await getCachedVerdict(targetUrl);
         if (cached) {
-          sendResponse({ ok: true, state: { status: "analyzed", from_cache: true, ...cached } });
+          sendResponse({ ok: true, state: { status: "analyzed", from_cache: true, language: prefs.language || "en", ...cached } });
           return;
         }
         let hoverPromise = inFlightHovers.get(targetUrl);
@@ -397,6 +397,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
             ok: true,
             state: {
               status: "backend_unavailable",
+              language: prefs.language || "en",
               domain: extractDomain(targetUrl),
               reasons: [`Analysis unavailable: ${apiResp.message || "backend offline."}`],
             },
@@ -404,7 +405,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           return;
         }
         await setCachedVerdict(targetUrl, apiResp.data, 15);
-        sendResponse({ ok: true, state: { status: "analyzed", from_cache: false, ...apiResp.data } });
+        sendResponse({ ok: true, state: { status: "analyzed", from_cache: false, language: prefs.language || "en", ...apiResp.data } });
         return;
       }
 
