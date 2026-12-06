@@ -187,6 +187,7 @@ async def get_detailed_analysis(
 @router.get("/{scan_id}/report")
 async def download_pdf_report(
     scan_id: str,
+    download: bool = Query(default=False),
     current_user: Optional[Dict[str, Any]] = Depends(get_optional_user),
 ) -> Response:
     detailed = await get_detailed_analysis(
@@ -197,8 +198,9 @@ async def download_pdf_report(
         current_user=current_user,
     )
     pdf_bytes = generate_scan_pdf_report(detailed)
+    disposition = "attachment" if download else "inline"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="sentinelai_report_{scan_id}.pdf"'},
+        headers={"Content-Disposition": f'{disposition}; filename="sentinelai_report_{scan_id}.pdf"'},
     )
