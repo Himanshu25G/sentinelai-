@@ -11,6 +11,7 @@ import {
   normalizeUserInputUrl,
   sanitizeUrl,
 } from "../extension/scripts/url-utils.js";
+import { getTranslations, SUPPORTED_LANGUAGES } from "../extension/scripts/i18n.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, "..", "extension");
@@ -50,4 +51,11 @@ assert.equal(isLocalOrBackendUrl("http://127.0.0.1:8000/dashboard", "http://127.
 assert.equal(isLocalOrBackendUrl("http://localhost:3000/app", "http://127.0.0.1:8000"), true);
 assert.equal(isLocalOrBackendUrl("https://www.google.com", "http://127.0.0.1:8000"), false);
 
-console.log("All extension MV3 manifest, DNR rules, and url-utils tests PASSED.");
+// 3. Validate localization support (English, Hindi, Hinglish)
+assert.deepEqual(SUPPORTED_LANGUAGES, ["en", "hi", "hinglish"]);
+for (const lang of SUPPORTED_LANGUAGES) {
+  const dict = getTranslations(lang);
+  assert.ok(dict.analyze && dict.visitedSitesLink && dict.savePrefs);
+}
+
+console.log("All extension MV3 manifest, DNR rules, i18n, and url-utils tests PASSED.");

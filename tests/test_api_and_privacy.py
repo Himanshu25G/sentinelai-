@@ -142,11 +142,18 @@ def test_on_demand_full_analysis_shap_and_pdf_report():
     assert full["domain_intelligence"] is not None
     assert full["threat_intelligence"] is not None
 
-    # Download PDF security report on demand
-    pdf_resp = client.get(f"/api/v1/analyze/{scan['scan_id']}/report")
-    assert pdf_resp.status_code == 200
-    assert pdf_resp.headers["content-type"] == "application/pdf"
-    assert pdf_resp.content.startswith(b"%PDF-1.4")
+    # Preview PDF security report inline on demand (default download=false)
+    pdf_view_resp = client.get(f"/api/v1/analyze/{scan['scan_id']}/report")
+    assert pdf_view_resp.status_code == 200
+    assert pdf_view_resp.headers["content-type"] == "application/pdf"
+    assert pdf_view_resp.headers["content-disposition"].startswith("inline;")
+    assert pdf_view_resp.content.startswith(b"%PDF-1.4")
+
+    # Download PDF security report as attachment (download=true)
+    pdf_dl_resp = client.get(f"/api/v1/analyze/{scan['scan_id']}/report?download=true")
+    assert pdf_dl_resp.status_code == 200
+    assert pdf_dl_resp.headers["content-disposition"].startswith("attachment;")
+    assert pdf_dl_resp.content.startswith(b"%PDF-1.4")
 
 
 def test_history_privacy_opt_in_search_and_delete():
@@ -222,7 +229,7 @@ def test_feedback_and_threats_check_and_stats():
     assert dash.status_code == 200
     assert "SentinelAI" in dash.text
     assert 'href="/docs"' not in dash.text
-    assert dash.headers.get("X-Frame-Options") == "DENY"
+    assert dash.headers.get("X-Frame-Options") == "SAMEORIGIN"
     assert dash.headers.get("X-Content-Type-Options") == "nosniff"
 
 
