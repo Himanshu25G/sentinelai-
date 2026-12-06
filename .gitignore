@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+
+# Environment & secrets (Section 9.1: Keep .env files, tokens and API keys out of Git)
+.env
+.env.local
+*.pem
+*.key
+
+# Local database / runtime data
+backend/data/
+*.log
+
+# ML temporary artifacts (keep saved_model committed or track via LFS as needed)
+ml/dataset/*.tmp
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.pytest_cache/
+
+# Chrome unpacked extension runtime cache
+extension/_metadata/
