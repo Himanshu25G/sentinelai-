@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "feature_count": 28,
+  "features": [
+    {
+      "name": "url_length",
+      "description": "Total length of the URL",
+      "type": "float"
+    },
+    {
+      "name": "hostname_length",
+      "description": "Length of the hostname",
+      "type": "float"
+    },
+    {
+      "name": "path_length",
+      "description": "Length of the URL path",
+      "type": "float"
+    },
+    {
+      "name": "query_length",
+      "description": "Length of the query string",
+      "type": "float"
+    },
+    {
+      "name": "digit_count",
+      "description": "Number of numeric digits in the URL",
+      "type": "float"
+    },
+    {
+      "name": "digit_ratio",
+      "description": "Proportion of digits relative to total URL length",
+      "type": "float"
+    },
+    {
+      "name": "special_char_count",
+      "description": "Count of special characters (- _ ? = & % @ ! ~ +)",
+      "type": "float"
+    },
+    {
+      "name": "dot_count",
+      "description": "Total number of dots in the URL",
+      "type": "float"
+    },
+    {
+      "name": "hyphen_count",
+      "description": "Number of hyphens in the hostname",
+      "type": "float"
+    },
+    {
+      "name": "underscore_count",
+      "description": "Number of underscores in the URL",
+      "type": "float"
+    },
+    {
+      "name": "at_symbol_count",
+      "description": "Presence/count of '@' symbol in the URL",
+      "type": "float"
+    },
+    {
+      "name": "percent_count",
+      "description": "Number of percent-encoded sequences ('%')",
+      "type": "float"
+    },
+    {
+      "name": "slash_count",
+      "description": "Number of forward slashes in the URL",
+      "type": "float"
+    },
+    {
+      "name": "query_param_count",
+      "description": "Number of query parameters",
+      "type": "float"
+    },
+    {
+      "name": "hostname_entropy",
+      "description": "Shannon entropy of the hostname (randomness indicator)",
+      "type": "float"
+    },
+    {
+      "name": "path_entropy",
+      "description": "Shannon entropy of the URL path",
+      "type": "float"
+    },
+    {
+      "name": "is_ip_literal",
+      "description": "Hostname is a raw IPv4 or IPv6 address",
+      "type": "float"
+    },
+    {
+      "name": "subdomain_count",
+      "description": "Number of subdomain levels beyond registered domain",
+      "type": "float"
+    },
+    {
+      "name": "domain_length",
+      "description": "Length of the registered domain label",
+      "type": "float"
+    },
+    {
+      "name": "tld_length",
+      "description": "Length of the top-level domain",
+      "type": "float"
+    },
+    {
+      "name": "is_suspicious_tld",
+      "description": "Top-level domain is frequently abused in phishing",
+      "type": "float"
+    },
+    {
+      "name": "has_punycode",
+      "description": "Hostname uses Punycode (xn--) internationalized encoding",
+      "type": "float"
+    },
+    {
+      "name": "is_https",
+      "description": "URL uses HTTPS protocol (note: HTTPS alone is not proof of safety)",
+      "type": "float"
+    },
+    {
+      "name": "is_url_shortener",
+      "description": "Hostname matches a known URL shortening service",
+      "type": "float"
+    },
+    {
+      "name": "suspicious_keyword_count",
+      "description": "Count of credential/urgency keywords in URL",
+      "type": "float"
+    },
+    {
+      "name": "has_brand_impersonation",
+      "description": "Known brand name appears outside its official domain",
+      "type": "float"
+    },
+    {
+      "name": "has_nonstandard_port",
+      "description": "URL specifies an explicit non-default port",
+      "type": "float"
+    },
+    {
+      "name": "has_double_slash_redirect",
+      "description": "Path or query contains '//' redirect pattern",
+      "type": "float"
+    }
+  ]
+}

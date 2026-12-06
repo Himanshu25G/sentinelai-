@@ -1,0 +1,159 @@
+{
+  "selected_model": "xgboost",
+  "selection_criterion": "Validation F1-score, ROC-AUC, and low False Positive Rate (never accuracy alone)",
+  "trained_at": "2026-12-06T19:04:32.425512+00:00",
+  "split_sizes": {
+    "train": 8028,
+    "validation": 1879,
+    "holdout_test": 1522
+  },
+  "models": {
+    "logistic_regression": {
+      "role": "Baseline",
+      "validation": {
+        "precision": 0.8906,
+        "recall": 0.8103,
+        "f1_score": 0.8486,
+        "roc_auc": 0.9195,
+        "accuracy": 0.8361,
+        "false_positive_rate": 0.1302,
+        "false_negative_rate": 0.1897,
+        "confusion_matrix": {
+          "tn": 708,
+          "fp": 106,
+          "fn": 202,
+          "tp": 863
+        }
+      },
+      "holdout_test": {
+        "precision": 0.8542,
+        "recall": 0.7232,
+        "f1_score": 0.7832,
+        "roc_auc": 0.8994,
+        "accuracy": 0.8062,
+        "false_positive_rate": 0.1159,
+        "false_negative_rate": 0.2768,
+        "confusion_matrix": {
+          "tn": 694,
+          "fp": 91,
+          "fn": 204,
+          "tp": 533
+        }
+      }
+    },
+    "decision_tree": {
+      "role": "Interpretable comparison",
+      "validation": {
+        "precision": 0.9057,
+        "recall": 0.8113,
+        "f1_score": 0.8559,
+        "roc_auc": 0.9194,
+        "accuracy": 0.8451,
+        "false_positive_rate": 0.1106,
+        "false_negative_rate": 0.1887,
+        "confusion_matrix": {
+          "tn": 724,
+          "fp": 90,
+          "fn": 201,
+          "tp": 864
+        }
+      },
+      "holdout_test": {
+        "precision": 0.8479,
+        "recall": 0.6431,
+        "f1_score": 0.7315,
+        "roc_auc": 0.8633,
+        "accuracy": 0.7714,
+        "false_positive_rate": 0.1083,
+        "false_negative_rate": 0.3569,
+        "confusion_matrix": {
+          "tn": 700,
+          "fp": 85,
+          "fn": 263,
+          "tp": 474
+        }
+      }
+    },
+    "random_forest": {
+      "role": "Primary candidate",
+      "validation": {
+        "precision": 0.9115,
+        "recall": 0.8892,
+        "f1_score": 0.9002,
+        "roc_auc": 0.9584,
+        "accuracy": 0.8882,
+        "false_positive_rate": 0.113,
+        "false_negative_rate": 0.1108,
+        "confusion_matrix": {
+          "tn": 722,
+          "fp": 92,
+          "fn": 118,
+          "tp": 947
+        }
+      },
+      "holdout_test": {
+        "precision": 0.8551,
+        "recall": 0.7286,
+        "f1_score": 0.7868,
+        "roc_auc": 0.9091,
+        "accuracy": 0.8088,
+        "false_positive_rate": 0.1159,
+        "false_negative_rate": 0.2714,
+        "confusion_matrix": {
+          "tn": 694,
+          "fp": 91,
+          "fn": 200,
+          "tp": 537
+        }
+      }
+    },
+    "xgboost": {
+      "role": "Advanced comparison",
+      "validation": {
+        "precision": 0.9217,
+        "recall": 0.8948,
+        "f1_score": 0.9081,
+        "roc_auc": 0.9652,
+        "accuracy": 0.8973,
+        "false_positive_rate": 0.0995,
+        "false_negative_rate": 0.1052,
+        "confusion_matrix": {
+          "tn": 733,
+          "fp": 81,
+          "fn": 112,
+          "tp": 953
+        }
+      },
+      "holdout_test": {
+        "precision": 0.8662,
+        "recall": 0.7381,
+        "f1_score": 0.7971,
+        "roc_auc": 0.9088,
+        "accuracy": 0.818,
+        "false_positive_rate": 0.107,
+        "false_negative_rate": 0.2619,
+        "confusion_matrix": {
+          "tn": 701,
+          "fp": 84,
+          "fn": 193,
+          "tp": 544
+        }
+      }
+    }
+  },
+  "calibrated_thresholds": {
+    "safe_max": 29,
+    "suspicious_max": 69,
+    "unsafe_min": 70,
+    "uncertain_prob_low": 0.35,
+    "uncertain_prob_high": 0.65,
+    "validation_p10_score": 2.8,
+    "validation_p90_score": 99.89
+  },
+  "limitations": [
+    "Model evaluates URL lexical, hostname, and structural signals only; it does not inspect live page HTML/DOM.",
+    "A compromised legitimate domain without deceptive URL patterns may receive a low ML risk score unless flagged by threat intelligence.",
+    "SHAP/feature attributions reflect statistical associations in training data, not causal proof of malicious intent.",
+    "Missing or unavailable external threat/domain intelligence must result in INCONCLUSIVE rather than assuming safety."
+  ]
+}
