@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelAI Security Warning</title>
+  <link rel="stylesheet" href="warning.css" />
+</head>
+<body>
+  <main class="card">
+    <div class="alert-header">
+      <div class="shield-badge">!</div>
+      <div>
+        <h1>Deceptive or Unsafe Website Blocked</h1>
+        <p class="subtitle">SentinelAI detected high-risk signals on this destination.</p>
+      </div>
+    </div>
+
+    <div class="target-box">
+      <div class="label">Target URL</div>
+      <div id="targetUrl" class="url-text">Loading target...</div>
+      <div class="meta-row">
+        <span>Verdict: <strong id="verdictText">UNSAFE</strong></span>
+        <span>Detection Stage: <strong id="sourceText">Post-Verdict</strong></span>
+      </div>
+    </div>
+
+    <section class="reasons-section">
+      <h2>Why SentinelAI Flagged This Page</h2>
+      <ul id="reasonsList">
+        <li>Analyzing risk indicators...</li>
+      </ul>
+    </section>
+
+    <section class="actions">
+      <button id="goBackBtn" class="btn-safe">Go Back to Safety</button>
+      <button id="continueBtn" class="btn-override">Continue Anyway (15-min Temporary Exception)</button>
+    </section>
+
+    <p class="privacy-note">
+      <strong>Note:</strong> Continuing anyway adds a temporary 15-minute exception for this site only.
+      SentinelAI protection remains active for all other websites.
+    </p>
+  </main>
+  <script type="module" src="warning.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelAI — Visited Sites, Reports &amp; Controls</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <div class="title-group">
+        <img src="../assets/icons/icon48.png" alt="SentinelAI" class="logo" />
+        <div>
+          <h1>SentinelAI — Activity Reports &amp; Privacy Controls</h1>
+          <p>Visual security analytics, visited websites log, graphical PDF reports, and protection settings.</p>
+        </div>
+      </div>
+      <div class="health-box">
+        <button id="openWebDashboardBtn" class="btn-secondary">Open Web Portal</button>
+        <button id="checkHealthBtn" class="btn-secondary">Check Backend</button>
+        <span id="healthStatus" class="health-status">Not checked</span>
+      </div>
+    </header>
+
+    <!-- Visual Reports & Visited Sites Dashboard -->
+    <section class="panel reports-hero">
+      <div class="history-header">
+        <div>
+          <h2>Visited Websites &amp; Visual Security Reports</h2>
+          <p class="muted" style="margin:3px 0 0 0;">Live summary of visited HTTP/HTTPS sites when Scan History is enabled.</p>
+        </div>
+        <div class="history-controls">
+          <input type="text" id="historySearch" placeholder="Search domain or URL..." />
+          <select id="historyVerdictFilter">
+            <option value="">All verdicts</option>
+            <option value="SAFE">SAFE</option>
+            <option value="SUSPICIOUS">SUSPICIOUS</option>
+            <option value="UNSAFE">UNSAFE</option>
+            <option value="INCONCLUSIVE">INCONCLUSIVE</option>
+          </select>
+          <button id="refreshHistoryBtn" class="btn-secondary">Refresh</button>
+          <button id="clearHistoryBtn" class="btn-danger">Clear All History</button>
+        </div>
+      </div>
+
+      <div id="historyDisabledNotice" class="optin-card">
+        <div>
+          <strong>Visited Sites &amp; Reports History is currently OFF (Privacy Default)</strong>
+          <p class="muted" style="margin:4px 0 0 0;">
+            Enable Scan History to track visited domains, visualize risk graphs, inspect SHAP details, and export graphical PDF reports. Query strings &amp; tokens are stripped automatically.
+          </p>
+        </div>
+        <button id="quickEnableHistoryBtn" class="btn-primary">Enable Visited Sites &amp; Reports</button>
+      </div>
+
+      <div id="analyticsSection" class="analytics-wrap hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card"><span class="kpi-label">Visited Sites</span><strong id="kpiTotal" class="kpi-val">0</strong></div>
+          <div class="kpi-card kpi-safe"><span class="kpi-label">Safe</span><strong id="kpiSafe" class="kpi-val">0</strong></div>
+          <div class="kpi-card kpi-susp"><span class="kpi-label">Suspicious</span><strong id="kpiSuspicious" class="kpi-val">0</strong></div>
+          <div class="kpi-card kpi-unsafe"><span class="kpi-label">Unsafe Blocked</span><strong id="kpiUnsafe" class="kpi-val">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Inconclusive</span><strong id="kpiInconclusive" class="kpi-val">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Avg Risk Score</span><strong id="kpiAvgRisk" class="kpi-val">—</strong></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h3>Verdict Distribution</h3>
+            <div id="verdictDonutChart" class="donut-container"></div>
+          </div>
+          <div class="chart-box">
+            <h3>Recent Visits Risk Trend (0–100)</h3>
+            <div id="riskTrendChart" class="svg-chart"></div>
+          </div>
+          <div class="chart-box">
+            <h3>Top Visited Domains &amp; Risk</h3>
+            <div id="topDomainsChart" class="bars-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <table id="historyTable" class="history-table hidden">
+        <thead>
+          <tr>
+            <th>Last Visited</th>
+            <th>Domain</th>
+            <th>Sanitized URL</th>
+            <th>Visits</th>
+            <th>Verdict</th>
+            <th>Risk</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Settings & Account Grid -->
+    <div class="grid">
+      <section class="panel">
+        <h2>Protection &amp; Analysis Preferences</h2>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Automatic URL Analysis</strong>
+            <span>Analyze visited HTTP/HTTPS pages automatically in the background.</span>
+          </div>
+          <input type="checkbox" id="automaticAnalysis" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Pause Protection</strong>
+            <span>Temporarily pause automatic background scans (manual checks remain available).</span>
+          </div>
+          <input type="checkbox" id="protectionPaused" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Real-Time Warnings</strong>
+            <span>Show indicator badges for suspicious sites.</span>
+          </div>
+          <input type="checkbox" id="warningsEnabled" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Link Hover Verdict Preview</strong>
+            <span>Show a pre-click risk tooltip when hovering over website links.</span>
+          </div>
+          <input type="checkbox" id="linkHoverPreview" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Block &amp; Redirect UNSAFE Websites (Optional)</strong>
+            <span>OFF by default (warn in badge/popup only). Turn ON to block &amp; redirect UNSAFE sites.</span>
+          </div>
+          <input type="checkbox" id="interstitialEnabled" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>On-Demand Explainable AI (SHAP)</strong>
+            <span>Load SHAP feature attributions when you inspect a site.</span>
+          </div>
+          <input type="checkbox" id="explainableAiOnDemand" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>On-Demand Domain Intelligence</strong>
+            <span>Fetch RDAP, DNS, and TLS metadata only when requested.</span>
+          </div>
+          <input type="checkbox" id="domainIntelligenceOnDemand" />
+        </label>
+
+        <div class="field-row">
+          <label for="backendUrl"><strong>Backend API URL</strong></label>
+          <input type="text" id="backendUrl" placeholder="http://127.0.0.1:8001" />
+        </div>
+
+        <div class="btn-row">
+          <button id="saveSettingsBtn" class="btn-primary">Save Preferences</button>
+          <button id="clearCacheBtn" class="btn-secondary">Clear Local Cache</button>
+          <span id="saveMsg" class="save-msg"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Privacy &amp; Account Sync</h2>
+        <div class="privacy-banner">
+          Scan History is <strong>OFF by default</strong>. When enabled, URL query strings and fragments
+          are stripped before storage so tokens or personal identifiers are not saved.
+        </div>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Enable Scan History</strong>
+            <span>Opt-in to record sanitized visited sites, graphs, and PDF reports.</span>
+          </div>
+          <input type="checkbox" id="scanHistoryEnabled" />
+        </label>
+
+        <div class="field-row inline">
+          <label for="retentionDays"><strong>Retention Period (days)</strong></label>
+          <input type="number" id="retentionDays" min="1" max="365" value="30" />
+        </div>
+
+        <div class="account-box">
+          <h3>Optional Backend Account Sync</h3>
+          <p id="accountState" class="muted">Not signed in (using local browser storage).</p>
+          <div id="authForm" class="auth-grid">
+            <input type="text" id="authName" placeholder="Name (register only)" />
+            <input type="email" id="authEmail" placeholder="Email" />
+            <input type="password" id="authPassword" placeholder="Password (min 8 chars)" />
+            <div class="btn-row">
+              <button id="loginBtn" class="btn-secondary">Sign In</button>
+              <button id="registerBtn" class="btn-secondary">Create Account</button>
+            </div>
+          </div>
+          <button id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
+          <p id="authMsg" class="save-msg"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- On-Demand Detailed Site Report Modal -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalDomain">Website Report</h2>
+          <p id="modalUrl" class="muted" style="margin:3px 0 0 0;word-break:break-all;"></p>
+        </div>
+        <div class="btn-row">
+          <button id="modalPdfBtn" class="btn-primary">Download Graphical PDF</button>
+          <button id="closeModalBtn" class="btn-secondary">Close</button>
+        </div>
+      </div>
+      <div id="modalBody" class="modal-body">Loading detailed report...</div>
+    </div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

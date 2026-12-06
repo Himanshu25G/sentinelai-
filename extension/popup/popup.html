@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelAI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="../assets/icons/icon48.png" alt="SentinelAI" class="logo" />
+        <div>
+          <h1>SentinelAI</h1>
+          <p class="subtitle">Privacy-First Website Security</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="pauseBtn" class="chip-btn" title="Pause/Resume automatic protection">Active</button>
+        <button id="optionsBtn" class="icon-btn" title="Open Settings & History">Settings</button>
+      </div>
+    </header>
+
+    <section class="manual-box">
+      <label for="urlInput" class="input-label">Website URL</label>
+      <div class="input-row">
+        <input id="urlInput" type="text" placeholder="https://example.com" spellcheck="false" />
+        <button id="scanBtn" class="primary-btn">Analyze</button>
+      </div>
+      <p id="statusHint" class="hint-text">Automatic checks run on HTTP/HTTPS navigation.</p>
+    </section>
+
+    <section id="verdictCard" class="verdict-card hidden">
+      <div class="verdict-top">
+        <span id="verdictBadge" class="badge">INCONCLUSIVE</span>
+        <div class="metrics-inline">
+          <span>Risk: <strong id="riskScoreVal">—</strong></span>
+          <span>Confidence: <strong id="confidenceVal">—</strong></span>
+        </div>
+      </div>
+      <div id="domainLabel" class="domain-label"></div>
+      <ul id="reasonsList" class="reasons-list"></ul>
+
+      <div class="card-actions">
+        <button id="fullAnalysisBtn" class="secondary-btn">View Full Analysis</button>
+        <button id="pdfReportBtn" class="secondary-btn hidden">Download PDF</button>
+      </div>
+    </section>
+
+    <section id="fullAnalysisPanel" class="details-panel hidden">
+      <div class="panel-header">
+        <h2>Detailed On-Demand Analysis</h2>
+        <button id="closeDetailsBtn" class="text-btn">Hide</button>
+      </div>
+
+      <div id="xaiSection" class="detail-block">
+        <h3>Explainable AI (SHAP Feature Attribution)</h3>
+        <div id="xaiContent" class="detail-body">Loading...</div>
+      </div>
+
+      <div id="domainIntelSection" class="detail-block">
+        <h3>Domain Intelligence (RDAP / DNS / TLS)</h3>
+        <div id="domainIntelContent" class="detail-body">Loading...</div>
+      </div>
+
+      <div id="threatIntelSection" class="detail-block">
+        <h3>Threat Intelligence</h3>
+        <div id="threatIntelContent" class="detail-body">Loading...</div>
+      </div>
+
+      <div class="feedback-bar">
+        <span>Disagree with verdict?</span>
+        <button id="reportFpBtn" class="text-btn">Report False Positive</button>
+        <button id="reportFnBtn" class="text-btn">Report Missed Threat</button>
+      </div>
+      <p id="feedbackStatus" class="hint-text"></p>
+    </section>
+
+    <footer class="footer">
+      <span>Assessment only — not a guarantee of safety.</span>
+      <a href="#" id="openOptionsLink">Visited Sites &amp; Reports</a>
+    </footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
