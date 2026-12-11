@@ -1,6 +1,7 @@
 {
-  "version": "1.0.0",
-  "feature_count": 28,
+  "version": "4.0.0-multiview-lgbm-ensemble",
+  "base_feature_count": 40,
+  "model_feature_count": 43,
   "features": [
     {
       "name": "url_length",
@@ -140,6 +141,81 @@
     {
       "name": "has_double_slash_redirect",
       "description": "Path or query contains '//' redirect pattern",
+      "type": "float"
+    },
+    {
+      "name": "is_free_hosting_or_ddns",
+      "description": "Domain uses free hosting or dynamic DNS platform",
+      "type": "float"
+    },
+    {
+      "name": "has_http_token_in_host_or_path",
+      "description": "Embedded 'http'/'https' token appears inside hostname or path",
+      "type": "float"
+    },
+    {
+      "name": "has_hyphenated_ip_pattern",
+      "description": "Hostname contains hyphen-separated IPv4 pattern",
+      "type": "float"
+    },
+    {
+      "name": "longest_token_length",
+      "description": "Length of the longest alphanumeric token in hostname/path",
+      "type": "float"
+    },
+    {
+      "name": "hex_token_count",
+      "description": "Count of long hexadecimal hash-like tokens (>=16 hex chars)",
+      "type": "float"
+    },
+    {
+      "name": "digit_letter_transitions",
+      "description": "Number of letter-to-digit / digit-to-letter switches",
+      "type": "float"
+    },
+    {
+      "name": "vowel_ratio_hostname",
+      "description": "Proportion of vowels among letters in the hostname",
+      "type": "float"
+    },
+    {
+      "name": "max_char_repeat",
+      "description": "Longest run of consecutive identical characters in URL",
+      "type": "float"
+    },
+    {
+      "name": "path_segment_count",
+      "description": "Number of non-empty segments in the URL path",
+      "type": "float"
+    },
+    {
+      "name": "max_subdomain_length",
+      "description": "Length of the longest subdomain label",
+      "type": "float"
+    },
+    {
+      "name": "has_tld_in_subdomain_or_path",
+      "description": "Common TLD (.com/.net/.org) embedded inside subdomain or path",
+      "type": "float"
+    },
+    {
+      "name": "has_script_or_binary_ext",
+      "description": "URL path ends with dynamic script or executable extension (.php/.asp/.exe)",
+      "type": "float"
+    },
+    {
+      "name": "host_ngram_prob",
+      "description": "Character n-gram (2-5) hostname risk score",
+      "type": "float"
+    },
+    {
+      "name": "path_ngram_prob",
+      "description": "Character n-gram (3-6) URL path/query risk score",
+      "type": "float"
+    },
+    {
+      "name": "full_ngram_prob",
+      "description": "Character n-gram (3-5) full URL sequence risk score",
       "type": "float"
     }
   ]

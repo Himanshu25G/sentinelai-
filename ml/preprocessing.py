@@ -105,6 +105,9 @@ def run_preprocessing() -> Dict[str, object]:
         "train_urls": train_df["normalized_url"].tolist(),
         "val_urls": val_df["normalized_url"].tolist(),
         "test_urls": test_df["normalized_url"].tolist(),
+        "train_domains": train_df["registered_domain"].tolist(),
+        "val_domains": val_df["registered_domain"].tolist(),
+        "test_domains": test_df["registered_domain"].tolist(),
     }
     joblib.dump(payload, PROCESSED_PATH)
 

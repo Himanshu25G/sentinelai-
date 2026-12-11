@@ -53,7 +53,7 @@ def test_legitimate_test_url_returns_safe_and_omits_ondemand_fields_by_default()
     resp = client.post(
         "/api/v1/analyze",
         json={
-            "url": "https://docs.python.org/3/library/index.html?token=secret123",
+            "url": "https://www.python.org/downloads/?token=secret123",
             "source": "chrome_extension",
             "include_explanation": False,
             "save_history": False,

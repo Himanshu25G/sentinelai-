@@ -1,13 +1,23 @@
 # SentinelAI Real URL Dataset Provenance & Validation Report
 
 - **Dataset File**: `ml/dataset/urls_dataset.csv`
-- **Primary Source**: Hugging Face `pirocheto/phishing-url` (curated real-world benchmark of benign web crawls and PhishTank/OpenPhish phishing URLs)
-- **Total Deduplicated Real URLs**: 11,429
-  - Legitimate (`0`): 5,715
-  - Phishing (`1`): 5,714
-- **Data Quality Audit**:
-  - UCI #967 (PhiUSIIL) was evaluated and excluded from URL-only training because 100% of its legitimate URLs were root-level `https://www.*` addresses (`has_path=0.000`, `www_rate=1.000`), which creates severe bias against legitimate subpages.
-  - `pirocheto/phishing-url` provides realistic paths, query parameters, subdomains, and mixed HTTP/HTTPS across both classes.
+- **Primary Sources**:
+  - Hugging Face `pirocheto/phishing-url` (curated full-path benchmark)
+  - Hugging Face `alexkstern/phishing_urls` (clean full-path URLs, domain-capped, symmetric scheme)
+  - Hugging Face `Razvan27/remla_phishing_url` (scheme-matched clean HTTP & HTTPS cohorts)
+  - Active `OpenPhish` + `Phishing.Database` 2026 HTTPS phishing URLs balanced 1:1 against real HTTPS legitimate URLs
+- **Audited Exclusions**:
+  - UCI #967 (PhiUSIIL) excluded for 100% root-only legitimate `www.*` shortcut bias.
+  - `kmack/Phishing_urls` excluded after data-purity audit revealed ~15-18% noisy/mislabeled rows.
+- **Total Deduplicated Real URLs**: 63,399
+  - Legitimate (`0`): 31,710
+  - Phishing (`1`): 31,689
+- **Class Distribution & Shortcut Audit**:
+  - legitimate (0): n=31710, https=0.492, has_path=0.843, has_query=0.132
+  - phishing (1): n=31689, https=0.472, has_path=0.908, has_query=0.241
+- **Local Reputation & Threat Snapshots (`backend/data/`)**:
+  - Tranco Top Domains (`tranco_top_domains.txt`): 150,000 domains
+  - Threat Feed Snapshot (`threat_feeds_snapshot.json`): 25,300 URLs and 10,842 dedicated hosts
 - **Leakage Prevention**:
-  - Exact URL duplicates removed prior to splitting.
+  - Domain-capped sampling (`<=2` URLs/domain for expansion splits) and exact normalized URL deduplication.
   - `ml/preprocessing.py` performs **domain-grouped splitting** (`GroupShuffleSplit` by `registered_domain`) so subdomains/paths of the same domain never leak across training, validation, and holdout test sets.

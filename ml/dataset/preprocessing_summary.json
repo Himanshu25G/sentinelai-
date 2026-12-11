@@ -1,7 +1,7 @@
 {
-  "initial_rows": 11429,
-  "cleaned_unique_rows": 11429,
-  "feature_count": 28,
+  "initial_rows": 63399,
+  "cleaned_unique_rows": 63399,
+  "feature_count": 40,
   "feature_names": [
     "url_length",
     "hostname_length",
@@ -30,24 +30,36 @@
     "suspicious_keyword_count",
     "has_brand_impersonation",
     "has_nonstandard_port",
-    "has_double_slash_redirect"
+    "has_double_slash_redirect",
+    "is_free_hosting_or_ddns",
+    "has_http_token_in_host_or_path",
+    "has_hyphenated_ip_pattern",
+    "longest_token_length",
+    "hex_token_count",
+    "digit_letter_transitions",
+    "vowel_ratio_hostname",
+    "max_char_repeat",
+    "path_segment_count",
+    "max_subdomain_length",
+    "has_tld_in_subdomain_or_path",
+    "has_script_or_binary_ext"
   ],
   "class_balance": {
-    "legitimate_0": 5715,
-    "phishing_1": 5714
+    "legitimate_0": 31710,
+    "phishing_1": 31689
   },
   "splits": {
     "train": {
-      "rows": 8028,
-      "positive_rate": 0.4873
+      "rows": 45033,
+      "positive_rate": 0.5027
     },
     "validation": {
-      "rows": 1879,
-      "positive_rate": 0.5668
+      "rows": 8998,
+      "positive_rate": 0.4893
     },
     "test": {
-      "rows": 1522,
-      "positive_rate": 0.4842
+      "rows": 9368,
+      "positive_rate": 0.4963
     }
   },
   "leakage_check": "PASS (zero registered_domain overlap across train/val/test)"
