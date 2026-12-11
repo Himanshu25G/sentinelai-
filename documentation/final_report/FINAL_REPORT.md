@@ -25,20 +25,25 @@
 
 ### 2.2 Machine Learning & Explainability (`ml/`)
 - **Real Dataset & Provenance (`ml/dataset/`):**
-  - Built from `pirocheto/phishing-url` (`11,429` deduplicated real URLs: `5,715` legitimate, `5,714` phishing).
-  - UCI #967 (`PhiUSIIL`) was audited and excluded because 100% of its legitimate records were root-level `https://www.*` addresses (`has_path=0.000`), which biased URL-only classifiers against legitimate subpages.
+  - Built from `pirocheto/phishing-url` (`11.4k`), `alexkstern/phishing_urls` (`24k`, symmetric scheme), `Razvan27/remla_phishing_url` (`21.5k` scheme-matched HTTP/HTTPS), and active `OpenPhish` + `Phishing.Database` (`6.5k` HTTPS phishing) -> **`63,399` deduplicated real URLs** (`31,710` legitimate, `31,689` phishing).
+  - UCI #967 (`PhiUSIIL`) was excluded for `has_path=0.000` root-only shortcut bias, and `kmack/Phishing_urls` was excluded after audit uncovered ~15–18% noisy labels.
+  - Also builds local `backend/data/tranco_top_domains.txt` (`150,000` domains) and `backend/data/threat_feeds_snapshot.json` (`25,300` active phishing URLs / `10,842` malicious hosts).
 - **Feature Engineering (`ml/feature_extraction.py`):**
-  - Extracts 28 deterministic lexical, hostname, and structural features (URL/hostname/path/query lengths, digit count/ratio, special characters, Shannon host/path entropy, IP-literal check, subdomain count ignoring standard `www.`, suspicious TLDs, Punycode, HTTPS, URL shorteners, credential keywords, brand impersonation, non-standard ports, double-slash redirects).
+  - Extracts 40 deterministic lexical, hostname, hosting/DDNS, and DGA structural features combined with 3 regularized leak-free 5-fold `GroupKFold` out-of-fold Character N-Gram TF-IDF views (`host`, `path`, `full` -> `43` hybrid multiview features, `min_df=6`, `C=1.0`) for the `v4.0.0-multiview-lgbm-ensemble` pipeline.
 - **Zero-Leakage Splitting (`ml/preprocessing.py`):**
-  - Domain-grouped `GroupShuffleSplit` on `registered_domain`: Train = `8,028`, Validation = `1,879`, Holdout Test = `1,522` (zero domain overlap).
+  - Domain-grouped `GroupShuffleSplit` on `registered_domain`: Train = `45,033`, Validation = `8,998`, Holdout Test = `9,368` (zero domain overlap).
 - **Model Comparison & Selection (`ml/train.py`, `ml/saved_model/evaluation_report.json`):**
 
 | Model | Role | Precision | Recall | F1-Score | ROC-AUC | FPR |
 |---|---|---:|---:|---:|---:|---:|
-| Logistic Regression | Baseline | 0.8542 | 0.7232 | 0.7832 | 0.8994 | 0.1159 |
-| Decision Tree | Interpretable comparison | 0.8479 | 0.6431 | 0.7315 | 0.8633 | 0.1083 |
-| Random Forest | Primary candidate | 0.8551 | 0.7286 | 0.7868 | 0.9091 | 0.1159 |
-| **XGBoost (Selected)** | **Advanced comparison** | **0.8662** | **0.7381** | **0.7971** | **0.9088** | **0.1070** |
+| Char N-Gram (3-View TF-IDF) | Multi-view URL sequence sub-models | 0.9451 | 0.9028 | 0.9234 | 0.9794 | 0.0517 |
+| Logistic Regression | Baseline (hybrid multiview) | 0.9518 | 0.9305 | 0.9410 | 0.9838 | 0.0464 |
+| Decision Tree | Interpretable comparison (hybrid multiview) | 0.9452 | 0.9129 | 0.9288 | 0.9752 | 0.0521 |
+| Random Forest | Bagged trees comparison (regularized) | 0.9536 | 0.9292 | 0.9413 | 0.9853 | 0.0445 |
+| Extra Trees | Randomized trees comparison (regularized) | 0.9551 | 0.9243 | 0.9394 | 0.9849 | 0.0428 |
+| XGBoost (GroupKFold tuned) | Regularized gradient boosted trees | 0.9576 | 0.9370 | 0.9472 | 0.9873 | 0.0409 |
+| **LightGBM (Selected)** | **GroupKFold tuned (Val 95.01% / Holdout 94.72%)** | **0.9555** | **0.9372** | **0.9462** | **0.9874** | **0.0430** |
+| Hybrid Ensemble (OOF-weighted) | Soft-voting (LGB 0.50 + XGB 0.25 + RF 0.15 + ET 0.10) | 0.9561 | 0.9370 | 0.9464 | 0.9873 | 0.0424 |
 
 - **Explainable AI (`backend/app/ml/explainer.py`):**
   - Computes on-demand feature contributions using `shap.TreeExplainer` (with native XGBoost `pred_contribs=True` fallback) and explicitly surfaces statistical limitations.
@@ -47,13 +52,13 @@
 - **API Endpoints (`/api/v1` + `/dashboard`):**
   - `POST /api/v1/analyze`, `GET /api/v1/analyze/{scan_id}`, `GET /api/v1/analyze/{scan_id}/report`, `GET/DELETE /api/v1/history`, `POST /api/v1/feedback`, `GET /api/v1/dashboard/stats`, `GET /api/v1/threats/check`, `GET /api/v1/health`, `GET /api/v1/model/metrics`, `POST /api/v1/auth/*`, `GET/PUT /api/v1/preferences`, and `GET /dashboard`.
 - **Risk Fusion (`backend/app/services/risk_engine.py`):**
-  - `R = 0.50M + 0.30T + 0.20D` (`0–29 SAFE`, `30–69 SUSPICIOUS`, `70–100 UNSAFE`), re-normalizing available weights when external threat intel is `UNKNOWN`, overriding to `UNSAFE` on confirmed malicious threat matches, and returning `INCONCLUSIVE` when ML confidence is uncertain (`0.35–0.65`), ML is unavailable, or reserved `.invalid`/`.local` domains lack overt attack signals.
+  - `R = 0.50M + 0.30T + 0.20D` (`0–29 SAFE`, `30–69 SUSPICIOUS`, `70–100 UNSAFE`), checking in-memory OpenPhish/Phishing.Database threat snapshots + Tranco top-50k domain reputation (excluding shared hosting/DDNS/shorteners), re-normalizing weights when external threat intel is `UNKNOWN`, overriding to `UNSAFE` on confirmed malicious threat matches, and returning `INCONCLUSIVE` when ML confidence is uncertain (`0.35–0.65`) on unverified domains or reserved `.invalid`/`.local` domains lack overt attack signals.
 - **Graphical PDF Reports (`backend/app/services/pdf_report.py`):**
   - Generates a 2-page A4 `%PDF-1.4` report featuring a Risk Score Breakdown horizontal bar chart and an Explainable AI TreeSHAP diverging bar chart.
 - **Database & Privacy (`backend/app/database/mongo.py`, `repositories.py`):**
   - Implements `users`, `user_preferences`, `scans`, `threat_intelligence`, `feedback`, and short-lived `ephemeral_scans` via PyMongo with automatic local JSON fallback (`backend/data/local_db.json`). Scan History is OFF by default and strips query strings/fragments before saving.
 - **Security Hardening (`backend/app/main.py`, `config.py`):**
-  - `APP_ENV=production` disables `/docs`, `/redoc`, and `/openapi.json`; `/dashboard` never links `/docs`; strict CORS origins and security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`) are enforced.
+  - `APP_ENV=production` disables `/docs`, `/redoc`, and `/openapi.json`; `/dashboard` never links `/docs`; strict CORS origins and security headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`) are enforced.
 
 ---
 

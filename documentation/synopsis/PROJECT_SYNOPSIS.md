@@ -25,7 +25,7 @@ Essential URL risk checks run automatically in the background (and on link hover
 
 | Included in Project | Not Promised |
 |---|---|
-| URL lexical/hostname/structural feature extraction (28 features) | Complete antivirus or endpoint malware protection |
+| URL lexical/hostname/structural feature extraction (40 features + 3-view char n-gram) | Complete antivirus or endpoint malware protection |
 | Real-dataset ML classification + on-demand `shap.TreeExplainer` | Guaranteed zero-day detection or guaranteed website safety |
 | Threat-cache & optional URLhaus checks + on-demand RDAP/DNS/TLS | Enterprise SOC / SIEM platform |
 | Pre-click link-hover tooltip & prominent popup verdict | Automatic inspection of every webpage's full DOM/body content |

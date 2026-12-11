@@ -45,11 +45,11 @@ SENTINELAI/
 │   ├── app/schemas/              # Pydantic request/response schemas
 │   └── requirements.txt
 ├── ml/                           # Offline ML pipeline
-│   ├── dataset/                  # fetch_real_dataset.py, urls_dataset.csv, PROVENANCE.md
+│   ├── dataset/                  # fetch_real_dataset.py, urls_dataset.csv (63.4k), PROVENANCE.md
 │   ├── notebooks/                # eda_and_model_comparison.py
-│   ├── feature_extraction.py     # Canonical 28-feature extractor
+│   ├── feature_extraction.py     # Canonical 40-feature extractor (+ 3-view char n-gram)
 │   ├── preprocessing.py          # Deduplication + zero-leakage domain-grouped splits
-│   ├── train.py                  # Logistic Regression, Decision Tree, RF, XGBoost training
+│   ├── train.py                  # LightGBM, XGBoost, RF, Extra Trees, LR, DT + GroupKFold OOF
 │   └── saved_model/              # sentinel_model.joblib, evaluation_report.json, feature_schema.json
 ├── tests/                        # Pytest (12 tests) & Node.js extension tests
 ├── documentation/                # Synopsis, Mermaid diagrams, test plan, final report

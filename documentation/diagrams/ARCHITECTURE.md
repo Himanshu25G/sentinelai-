@@ -5,13 +5,13 @@
 ```mermaid
 flowchart LR
   Tab["Browser Tab (HTTP/HTTPS)"] -->|"onCommitted / SPA / onUpdated"| SW["MV3 Service Worker"]
-  Hover["Link Hover (content/link-hover.js)"] -->|"180ms Debounce + Shadow DOM"| SW
+  Hover["Link Hover (content/link-hover.js)"] -->|"75ms Debounce + Shadow DOM"| SW
   Popup["Extension Popup"] -->|"Auto-Scan or Manual URL"| SW
   SW -->|"Cache Hit (15m TTL)"| Popup
   SW -->|"POST /api/v1/analyze"| API["FastAPI Backend (:8001 / :8000)"]
-  API --> FE["URL Feature Extractor (28 features)"]
-  API --> ML["ML Engine (XGBoost)"]
-  API --> TI["Threat Intel + Cache"]
+  API --> FE["URL Feature Extractor (40 features + 3-View Char N-Gram)"]
+  API --> ML["ML Engine (LightGBM + Multi-View OOF)"]
+  API --> TI["Threat Intel + Tranco & OpenPhish Cache"]
   FE --> Risk["Risk Engine: R = 0.50M + 0.30T + 0.20D"]
   ML --> Risk
   TI --> Risk
