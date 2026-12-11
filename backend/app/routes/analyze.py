@@ -97,24 +97,26 @@ async def analyze_url(
     }
 
     # Short-lived cache for on-demand View Full Analysis & PDF export (separate from permanent history)
-    ephemeral_record = {
-        **response_doc,
-        "raw_url": parsed.normalized_url,
-        "features": ml_res.features,
-        "source": payload.source,
-        "user_id": current_user["user_id"] if current_user else "anonymous",
-    }
-    ScanRepository.save_ephemeral(ephemeral_record)
+    # Skip persistent/ephemeral disk writes on lightweight hover previews unless save_history is enabled
+    if payload.source != "chrome_extension_hover" or payload.save_history:
+        ephemeral_record = {
+            **response_doc,
+            "raw_url": parsed.normalized_url,
+            "features": ml_res.features,
+            "source": payload.source,
+            "user_id": current_user["user_id"] if current_user else "anonymous",
+        }
+        ScanRepository.save_ephemeral(ephemeral_record)
 
-    # Privacy rule: Only persist permanent history when explicitly enabled & requested
-    if payload.save_history:
-        if current_user is not None:
-            prefs = PreferencesRepository.get_preferences(current_user["user_id"])
-            if prefs.get("scan_history", False):
+        # Privacy rule: Only persist permanent history when explicitly enabled & requested
+        if payload.save_history:
+            if current_user is not None:
+                prefs = PreferencesRepository.get_preferences(current_user["user_id"])
+                if prefs.get("scan_history", False):
+                    ScanRepository.save_history(ephemeral_record)
+            else:
+                # Explicit opt-in request from local extension when user enabled local/backend history
                 ScanRepository.save_history(ephemeral_record)
-        else:
-            # Explicit opt-in request from local extension when user enabled local/backend history
-            ScanRepository.save_history(ephemeral_record)
 
     return response_doc
 

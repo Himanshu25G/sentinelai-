@@ -93,11 +93,16 @@ class ScanRepository:
         expires_at = (datetime.now(timezone.utc) + timedelta(minutes=ttl_minutes)).isoformat()
         doc = dict(scan_doc)
         doc["expires_at"] = expires_at
-        db_manager.collection("ephemeral_scans").update_one(
+        col = db_manager.collection("ephemeral_scans")
+        col.update_one(
             {"scan_id": doc["scan_id"]},
             {"$set": doc},
             upsert=True,
         )
+        if db_manager.mode == "local_json_fallback":
+            rows = db_manager._db.data.get("ephemeral_scans", [])
+            if len(rows) > 100:
+                del rows[:-100]
 
     @staticmethod
     def get_ephemeral(scan_id: str) -> Optional[Dict[str, Any]]:

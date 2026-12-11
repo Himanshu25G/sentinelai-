@@ -7,9 +7,10 @@
  */
 
 (() => {
-  const HOVER_DELAY_MS = 180;
-  const HIDE_DELAY_MS = 90;
-  const MAX_PAGE_CACHE = 150;
+  const HOVER_DELAY_MS = 75;
+  const HIDE_DELAY_MS = 80;
+  const LOADING_FLASH_MS = 110;
+  const MAX_PAGE_CACHE = 300;
 
   const pageCache = new Map();
   let hoverTimer = null;
@@ -272,13 +273,18 @@
       return;
     }
 
-    renderLoading(url, anchor);
+    const loadingTimer = setTimeout(() => {
+      if (activeUrl === url) {
+        renderLoading(url, anchor);
+      }
+    }, LOADING_FLASH_MS);
 
     try {
       const resp = await chrome.runtime.sendMessage({
         type: "CHECK_LINK_HOVER",
         url,
       });
+      clearTimeout(loadingTimer);
       if (activeUrl !== url) return;
       if (resp && resp.state) {
         if (!resp.state.disabled && resp.state.status !== "backend_unavailable") {
@@ -289,6 +295,7 @@
         hideTooltip();
       }
     } catch {
+      clearTimeout(loadingTimer);
       hideTooltip();
     }
   }

@@ -16,6 +16,8 @@ if str(ML_DIR) not in sys.path:
 from feature_extraction import (  # noqa: E402, F401
     FEATURE_DESCRIPTIONS,
     FEATURE_NAMES,
+    FREE_HOSTING_OR_DDNS,
+    URL_SHORTENERS,
     ParsedURLInfo,
     extract_feature_vector,
     extract_features,

@@ -10,14 +10,20 @@ Per Section 3.3 and 7.1:
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
-from typing import Optional
+from pathlib import Path
+from typing import Dict, Optional, Tuple
 
 import httpx
 
 from app.config import settings
 from app.database.mongo import utc_now_iso
 from app.database.repositories import ThreatCacheRepository
+from app.ml.feature_extraction import parse_url_info
+
+_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+_SNAPSHOT_PATH = _DATA_DIR / "threat_feeds_snapshot.json"
 
 # Vetted controlled test & known-unsafe indicators (Section 11 safe testing + DNR sync)
 VETTED_THREAT_INDICATORS = {
@@ -39,10 +45,27 @@ class ThreatCheckResult:
     details: str
 
 
+def _load_local_threat_snapshot() -> Tuple[frozenset[str], frozenset[str]]:
+    if not _SNAPSHOT_PATH.exists():
+        return frozenset(), frozenset()
+    try:
+        payload = json.loads(_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+        urls = frozenset(str(u).strip() for u in payload.get("urls", []) if u)
+        domains = frozenset(str(d).strip().lower() for d in payload.get("domains", []) if d)
+        return urls, domains
+    except Exception:
+        return frozenset(), frozenset()
+
+
 class ThreatIntelService:
+    def __init__(self) -> None:
+        self._snapshot_urls, self._snapshot_domains = _load_local_threat_snapshot()
+        self._mem_cache: Dict[str, Tuple[str, Optional[str], str, Optional[float], bool, str]] = {}
+
     async def check(self, url: str, domain: str) -> ThreatCheckResult:
         now_iso = utc_now_iso()
         clean_domain = (domain or "").lower().strip()
+        norm_url = parse_url_info(url).normalized_url
 
         # 1. Check vetted local indicators (URL or domain)
         for indicator, (source, category) in VETTED_THREAT_INDICATORS.items():
@@ -64,7 +87,32 @@ class ThreatIntelService:
                     details=f"Matched vetted threat indicator '{indicator}' ({category}).",
                 )
 
-        # 2. Check local MongoDB/cache TTL store
+        # 2. Fast O(1) in-memory check against OpenPhish + Phishing.Database local snapshot
+        if norm_url in self._snapshot_urls or (clean_domain and clean_domain in self._snapshot_domains):
+            return ThreatCheckResult(
+                source="openphish_phishingdb_snapshot",
+                category="phishing",
+                match_status="malicious_match",
+                threat_risk_score=100.0,
+                confirmed_malicious=True,
+                last_checked=now_iso,
+                details="Matched active phishing URL or malicious host in OpenPhish / Phishing.Database snapshot.",
+            )
+
+        # 3. Fast in-memory TTL check before hitting persistent threat_intelligence store
+        if clean_domain and clean_domain in self._mem_cache:
+            src, cat, st, score, conf, det = self._mem_cache[clean_domain]
+            return ThreatCheckResult(
+                source=src,
+                category=cat,
+                match_status=st,
+                threat_risk_score=score,
+                confirmed_malicious=conf,
+                last_checked=now_iso,
+                details=det,
+            )
+
+        # 4. Check local MongoDB/cache TTL store
         if clean_domain:
             cached = ThreatCacheRepository.get_cached(clean_domain)
             if cached:

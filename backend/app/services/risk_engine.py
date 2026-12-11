@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 
 from app.config import settings
 from app.ml.feature_extraction import ParsedURLInfo
-from app.services.domain_intel import compute_url_domain_indicator_risk
+from app.services.domain_intel import compute_url_domain_indicator_risk, get_tranco_rank
 from app.services.ml_service import MLPredictionResult
 from app.services.threat_intel import ThreatCheckResult
 
@@ -38,6 +38,7 @@ def assess_risk(
 ) -> RiskAssessment:
     reasons: List[str] = []
     d_score = compute_url_domain_indicator_risk(ml_res.features, parsed)
+    tranco_rank = get_tranco_rank(parsed.registered_domain, parsed.hostname)
     m_score = ml_res.ml_risk_score
     t_score = threat_res.threat_risk_score
 
@@ -49,6 +50,7 @@ def assess_risk(
         "ml_model_name": ml_res.model_name,
         "is_ip_literal": parsed.is_ip_literal,
         "is_url_shortener": bool(ml_res.features.get("is_url_shortener", 0.0)),
+        "tranco_rank": tranco_rank,
     }
 
     # Build human-readable indicator reasons
@@ -120,7 +122,15 @@ def assess_risk(
 
     # 4. Inconclusive path: uncertain ML prediction or unverified reserved/unknown domain without overt attack proof
     prob = ml_res.prob_unsafe if ml_res.prob_unsafe is not None else 0.5
-    is_uncertain_model = 0.35 <= prob <= 0.65
+    is_established_tranco = tranco_rank is not None and tranco_rank <= 50_000 and d_score < 20.0 and prob < 0.70
+    if is_established_tranco:
+        risk_score = round(min(risk_score, 24.0), 2)
+        reasons.insert(
+            0,
+            f"Established domain reputation verified (Tranco rank #{tranco_rank:,}; not listed in cached phishing feeds).",
+        )
+
+    is_uncertain_model = (0.35 <= prob <= 0.65) and not is_established_tranco
     is_unverifiable_tld = parsed.tld in {"invalid", "local", "internal", ""}
     has_overt_attack_signal = any(
         ml_res.features.get(flag, 0.0) > 0.0

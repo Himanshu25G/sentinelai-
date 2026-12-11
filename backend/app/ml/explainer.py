@@ -10,7 +10,7 @@ Implements Section 2.3 and 7.3:
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import xgboost as xgb
@@ -19,7 +19,7 @@ from app.ml.feature_extraction import FEATURE_DESCRIPTIONS, FEATURE_NAMES
 
 LIMITATIONS = [
     "Feature attributions show statistical contributions to the URL classifier's score, not causal proof of malicious intent.",
-    "The ML model inspects URL lexical and structural patterns only; it does not evaluate webpage HTML content.",
+    "The ML model inspects URL lexical, structural, and character sequence patterns only; it does not evaluate webpage HTML content.",
     "False positives or false negatives can occur on novel benign patterns or compromised legitimate domains.",
 ]
 
@@ -30,8 +30,12 @@ def compute_shap_explanation(
     feature_values: Dict[str, float],
     feature_vector: List[float],
     prob_unsafe: float,
+    feature_names: Optional[List[str]] = None,
+    feature_descriptions: Optional[Dict[str, str]] = None,
     top_k: int = 5,
 ) -> Dict[str, Any]:
+    names = feature_names or FEATURE_NAMES
+    descriptions = feature_descriptions or FEATURE_DESCRIPTIONS
     x_arr = np.asarray([feature_vector], dtype=np.float32)
     base_value = 0.0
     method = "xgboost_native_treeshap"
@@ -43,13 +47,19 @@ def compute_shap_explanation(
         explainer = shap.TreeExplainer(model)
         sv = explainer.shap_values(x_arr)
         if isinstance(sv, list):
-            shap_vals = np.asarray(sv[1][0], dtype=float)
-            ev = explainer.expected_value
-            base_value = float(ev[1] if isinstance(ev, (list, np.ndarray)) else ev)
+            shap_vals = np.asarray(sv[1][0], dtype=float).ravel()
+            ev = np.asarray(explainer.expected_value).ravel()
+            base_value = float(ev[1] if len(ev) > 1 else ev[0])
         else:
-            shap_vals = np.asarray(sv[0], dtype=float)
-            ev = explainer.expected_value
-            base_value = float(ev[0] if isinstance(ev, (list, np.ndarray)) else ev)
+            sv_arr = np.asarray(sv, dtype=float)
+            ev = np.asarray(explainer.expected_value).ravel()
+            if sv_arr.ndim == 3:
+                # Shape: (n_samples, n_features, n_classes)
+                shap_vals = sv_arr[0, :, -1].ravel()
+                base_value = float(ev[1] if len(ev) > 1 else ev[0])
+            else:
+                shap_vals = sv_arr[0].ravel()
+                base_value = float(ev[0])
         method = "shap.TreeExplainer"
     except Exception:
         if isinstance(model, xgb.XGBClassifier):
@@ -66,12 +76,12 @@ def compute_shap_explanation(
             base_value = 0.5
             method = "tree_importance_attribution"
         else:
-            shap_vals = np.zeros(len(FEATURE_NAMES), dtype=float)
+            shap_vals = np.zeros(len(names), dtype=float)
             base_value = 0.5
             method = "fallback_attribution"
 
     contributions = []
-    for idx, fname in enumerate(FEATURE_NAMES):
+    for idx, fname in enumerate(names):
         impact = round(float(shap_vals[idx]), 4)
         direction = "neutral"
         if impact > 0.01:
@@ -80,8 +90,8 @@ def compute_shap_explanation(
             direction = "risk_decreasing"
         contributions.append({
             "feature": fname,
-            "description": FEATURE_DESCRIPTIONS.get(fname, fname),
-            "value": round(float(feature_values[fname]), 4),
+            "description": descriptions.get(fname, fname),
+            "value": round(float(feature_values.get(fname, 0.0)), 4),
             "shap_impact": impact,
             "direction": direction,
         })

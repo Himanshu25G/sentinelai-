@@ -13,12 +13,53 @@ import asyncio
 import socket
 import ssl
 from datetime import datetime, timezone
-from typing import Any, Dict, List
+from pathlib import Path
+from typing import Any, Dict, Optional
 
 import httpx
 
 from app.config import settings
-from app.ml.feature_extraction import ParsedURLInfo
+from app.ml.feature_extraction import FREE_HOSTING_OR_DDNS, URL_SHORTENERS, ParsedURLInfo
+
+_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+_TRANCO_PATH = _DATA_DIR / "tranco_top_domains.txt"
+
+_SHARED_PLATFORMS = frozenset(FREE_HOSTING_OR_DDNS) | frozenset(URL_SHORTENERS) | frozenset({
+    "github.io", "gitlab.io", "bitbucket.io", "tumblr.com", "medium.com",
+    "sites.google.com", "docs.google.com", "drive.google.com", "storage.googleapis.com",
+    "s3.amazonaws.com", "sharepoint.com", "onedrive.live.com", "box.com", "dropbox.com",
+    "notion.site", "canva.com", "forms.gle", "typeform.com", "t.me", "discord.gg",
+    "azurewebsites.net", "cloudfront.net", "replit.app",
+})
+
+
+def _load_tranco_ranks() -> Dict[str, int]:
+    if not _TRANCO_PATH.exists():
+        return {}
+    try:
+        ranks: Dict[str, int] = {}
+        with _TRANCO_PATH.open("r", encoding="utf-8", errors="ignore") as fh:
+            for idx, line in enumerate(fh, start=1):
+                dom = line.strip().lower()
+                if dom:
+                    ranks[dom] = idx
+        return ranks
+    except Exception:
+        return {}
+
+
+_TRANCO_RANKS: Dict[str, int] = _load_tranco_ranks()
+
+
+def get_tranco_rank(registered_domain: str, hostname: str = "") -> Optional[int]:
+    """Return 1-based Tranco popularity rank, excluding shared hosting/shortener platforms."""
+    reg = (registered_domain or "").lower().strip()
+    host = (hostname or "").lower().strip()
+    if not reg and not host:
+        return None
+    if reg in _SHARED_PLATFORMS or host in _SHARED_PLATFORMS:
+        return None
+    return _TRANCO_RANKS.get(host) or _TRANCO_RANKS.get(reg)
 
 
 def compute_url_domain_indicator_risk(features: Dict[str, float], parsed: ParsedURLInfo) -> float:
@@ -133,9 +174,11 @@ async def _rdap_lookup(registered_domain: str, timeout: float) -> Dict[str, Any]
 class DomainIntelService:
     async def fetch_on_demand(self, parsed: ParsedURLInfo) -> Dict[str, Any]:
         domain = parsed.registered_domain or parsed.hostname
+        tranco_rank = get_tranco_rank(parsed.registered_domain, parsed.hostname)
         if not settings.enable_live_domain_intel or not parsed.hostname or parsed.is_ip_literal:
             return {
                 "domain": domain,
+                "tranco_rank": tranco_rank,
                 "status": "unavailable",
                 "rdap": {"available": False, "reason": "Skipped or IP literal / disabled"},
                 "dns": {"available": False},
@@ -166,6 +209,7 @@ class DomainIntelService:
 
         return {
             "domain": domain,
+            "tranco_rank": tranco_rank,
             "status": status,
             "rdap": rdap_res,
             "dns": dns_res,

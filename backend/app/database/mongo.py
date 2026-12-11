@@ -148,7 +148,7 @@ class LocalDatabase:
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
+        self.path.write_text(json.dumps(self.data, separators=(",", ":")), encoding="utf-8")
 
     def __getitem__(self, name: str) -> LocalCollection:
         return LocalCollection(self, name)
